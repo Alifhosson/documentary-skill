@@ -59,6 +59,15 @@ Read `references/bangladesh-sources.md`, then `references/research-and-sources.m
 Wikipedia + 2 Bangladeshi news portals (Prothom Alo, Daily Star, TBS, bdnews24…) + 1 international (BBC Bangla, Reuters,
 AP, Al Jazeera…) + an archive/official source. Write `research/facts.md`: each date, number, name with its URL, marked
 **VERIFIED** (2+ sources agree) / **DISPUTED** (say both: "কোনো সূত্রমতে…") / **UNKNOWN** (leave out).
+Keep fact and opinion apart: an interpretation is said as one ("ধারণা করা হয়…"), never as proof. An uncertain number is
+said in words ("হাজারো মানুষ"), never an invented exact figure. Every number on screen must be a VERIFIED row.
+**The angle first:** for a topic, propose 3 angles in one sentence each (a question or a surprise, e.g. "যে বন বছরের
+অর্ধেক পানির নিচে থাকে, সে বাঁচে কীভাবে?" — not "রাতারগুল সম্পর্কে"), the user picks one (default: the most surprising).
+**The question in a picture:** write the FIRST frame, the question it raises, and the LAST frame that answers it. The
+first frame must already show the thing (a person, place, object), never a black screen or a plain title.
+**Evidence table** in `research/facts.md` for every key claim: time · picture · spoken words · source (URL, page,
+timecode) · what the viewer can SEE that proves it. The proof picture gets the biggest part of the frame and enough
+time to read (≥ 2 s). A reconstruction (map, diagram, drawing) is labelled when it first appears.
 Mode B: if the user's voice says something wrong or disputed, **tell them** at the preview (step 8); never cut or change
 their recording yourself.
 
@@ -69,6 +78,8 @@ their recording yourself.
     python -I <skill>/scripts/voice_bn.py --project <p> --voice male          # or female; --redo s07 after a change
 
 (Paid voice from vidIQ / ElevenLabs: save `public/vo/<id>.mp3` per scene, then `voice_bn.py --measure-only`.)
+Length: Bangla narration ≈ 120–130 words per minute (1-min Short ≈ 120 words, 10 min ≈ 1,250). When the user will
+record the voice, give the script as one clean block to copy (no times, no scene marks, no notes inside it).
 
 **Mode B** — the user's recording becomes the scenes:
 
@@ -86,6 +97,15 @@ card may be added (no voice); `voice_bn.py` never touches the user's voice.
 - every scene shows **real** pictures/clips of the actual people, places, documents (maps/charts for places/numbers)
 - **MANY short scenes**: every scene 3–6 s (about 12–18 scenes per minute), and every scene has **2 or more** pictures/clips;
   the picture changes every **2–3 s**. A 1-minute Short has at least 12 scenes and 25+ pictures/clips. Few scenes = wrong.
+- **build the first scene first**: make scene 1 (or the hook), render 3 stills (start, middle, end) and look; fix it,
+  then build the rest — not 20 scenes and then find that none of them work
+- **one motion inside every scene, written down before building it**: a slow zoom alone is not enough. Pick from:
+  photos drop in one by one (collage), year counts (timeline), route draws (map), number counts up (stat), a red circle
+  or underline draws on the key word / face **at the moment the voice says it**, a name tag types on, a stamp slams
+  (at most 1–2 per Short, for the biggest fact), a picture slides over the last one
+- **the same person = the same picture style every time**: choose one main portrait per person and reuse it; never a
+  different-looking person for the same name, never a picture of someone else
+- **every map, document and newspaper is about this story** (never a map of another event or year with its own title)
 - **everything comes in animated**: the template slides / pops / wipes each new scene in over the last one, and each
   picture inside a scene slides or pops in (`components/Enter.tsx`). Never a still picture standing for long: mix types
   with built-in motion (collage drops photos one by one, timeline counts the year, map draws, stat counts up)
@@ -99,6 +119,8 @@ For every scene find pictures of exactly what is said (`references/bangladesh-so
 
     python -I <skill>/scripts/fetch_media.py --project <p> commons-cat "Category:Bengali Language Movement" --n 6 --prefix s03
     python -I <skill>/scripts/fetch_media.py --project <p> commons "Dacca 1971" --n 4 --prefix s03         # old names too!
+    python -I <skill>/scripts/fetch_media.py --project <p> archive "East Pakistan newsreel 1952" --video --start 00:00:30 --end 00:00:38 --prefix s03
+    python -I <skill>/scripts/fetch_media.py --project <p> openverse "Sylhet swamp forest" --n 4 --prefix s03   # CC photos from many sites
     python -I <skill>/scripts/fetch_media.py --project <p> page <Prothom Alo / Daily Star / BBC article url> --n 3 --prefix s03
     python -I <skill>/scripts/fetch_media.py --project <p> url <image url> --name s03-x --page <source page> --licence "..."
     python -I <skill>/scripts/fetch_media.py --project <p> clip <YouTube / news video url> --start 00:01:10 --end 00:01:16 --name s03-clip
@@ -151,14 +173,23 @@ Nothing final (video, Short, upload) before the user's OK.
     python -I <skill>/scripts/project.py render --project <p> --short --scenes s00,s04,s09 --name short1   # 9:16 Short (30–60 s, the strongest moment)
     npx remotion still Thumbnail out/thumbnail.png                                                  # (in the project) 1280×720
 
-`captions-bn.srt` is written from the final timing (exact SRT lines in mode B). Afterwards `project.py inspect
-out/video-16x9.mp4 --out out/check` and look at the sheet once more.
+`captions-bn.srt` is written from the final timing (exact SRT lines in mode B). Then **review the exported file**
+(the real file the user gets, every Short too):
+
+    python -I <skill>/scripts/project.py review out/video-16x9.mp4 --project <p>      # -> review/ frames + FIX list
+
+It checks that the file plays to the end, length = storyboard, no black / frozen (4 s+) picture, no silent hole over
+1.6 s, loudness ≈ -14 LUFS, subtitles not past the end, and saves first/last frame, the opening as a muted phone sheet
+and a whole-video sheet. Fix every `!`, render again, review the NEW file. Then LOOK: is the opening question clear
+muted and small? Is every number, name, date and map on screen right (facts.md)? Is a picture of something else used?
 
 ## 10. Thumbnail, title, description, hashtags (`references/youtube-metadata.md`)
 Thumbnail like `assets/reference-thumbnails/`: dark + accent light, one big real face (`cutout.py <photo>` → `*-cut.png`),
 1–3 huge English words, a tag, small pinned photos → `meta.thumbnail` → still → Read it; make 2 versions.
 Write `out/youtube.md`: 3 titles `English Title (বাংলা শিরোনাম)`, Bangla description, chapters (`chapters.py --project <p>`),
-sources (facts.md + sources.csv), music credit, 3–5 hashtags (English + Bangla), 15–25 tags.
+sources (facts.md + sources.csv), music credit, 3–5 hashtags (English + Bangla), 15–25 tags (all tags together
+≤ 500 characters), and a **pinned comment**: one question that starts a discussion ("আপনার কী মনে হয়…?").
+Titles: a question or a surprise, never a plain summary; no claim the video does not prove.
 
 ## 11. Hand over
 In Bangla: where the video, Shorts, thumbnail(s), `youtube.md` and `captions-bn.srt` are, the length, and which pictures or

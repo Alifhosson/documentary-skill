@@ -43,3 +43,13 @@ the document, a map, or a related object — not an invented one.
   narration over it, credit it, and list it in the description. Tell the user which files are "news/editorial" so they decide.
 - The music `assets/music/Mystery_Documentary_Background_Music.mp3` was given by the user; ask them for its licence page once
   and write it in the description.
+
+
+## More free archives (fetch_media.py)
+- `archive "<words>" --video --start 00:00:20 --end 00:00:28` — Internet Archive: old newsreels and films (public domain /
+  CC BY / CC BY-SA only; -NC and -ND are skipped). Search in English, add "newsreel", the year, old place names (Dacca,
+  East Pakistan, East Bengal). Only the asked seconds are cut (default 12 s).
+- `archive "<words>"` — scanned photos, maps, old books.
+- `openverse "<words>"` — CC / public-domain photos from Flickr, museums and many sites (≥ 800 px).
+- Every command skips pictures marked as AI-made (Midjourney, Stable Diffusion, DALL-E, "AI generated" …). Never use an
+  AI picture as a real one. Write the credit of every CC picture into the description.

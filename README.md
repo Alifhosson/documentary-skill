@@ -90,7 +90,7 @@ To change something, write the scene number: "s03 ছবিটা বদলা�
 | Path | What |
 |---|---|
 | `SKILL.md` | the instructions the AI follows (start here) |
-| `scripts/` | Python tools: project, research media download, voice, import your voice + SRT, colourise, upscale, music, boards, preview, render |
+| `scripts/` | Python tools: project, media download (Wikimedia Commons, Internet Archive newsreels, Openverse, Library of Congress, news pages), voice, import your voice + SRT, colourise, AI upscale, music, boards, preview, render, final review |
 | `template/` | the video engine (Remotion / React): scene types, animations, subtitles, thumbnail |
 | `references/` | guides: Bangladesh sources, research, script writing, style, storyboard fields, fonts, YouTube metadata |
 | `assets/` | background music, reference style boards |
@@ -99,7 +99,14 @@ To change something, write the scene number: "s03 ছবিটা বদলা�
 | `documentary-skill.zip` | the same skill as one file, for agents that take a zip |
 
 ## Rules the skill keeps
+- the first frame already shows the story; every scene has real motion; the exported file is checked (`project.py review`) before you see it
+- every number on screen is a checked fact; no AI pictures shown as real; maps and documents only about this story
 - real pictures and clips only, always in colour, with sources credited; no invented facts
 - your recorded words and timing are never changed
 - nothing final (video, upload) before your OK on the preview
 - no channel name or logo in the video unless you ask for it
+
+## Thanks
+Some working ideas (evidence table, review of the exported file, motion in every scene, more archives) were inspired by open-source skills:
+EH-bitcoin/true-story-video, sketchwares/evidence-board-documentary, developer-shanawar/documentary-video-skill, Qureshitech7/doodle- (MIT).
+No code was copied.

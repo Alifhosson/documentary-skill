@@ -6,6 +6,9 @@ Every file lands in <project>/public/media/ and gets one row in <project>/source
 Commands
   commons  "<search words>" --n 6 --prefix s03       Wikimedia Commons, free licences only (best first stop)
   commons-cat "Category:Bengali Language Movement" --n 8 --prefix s03   every free picture in a Commons category
+  archive  "<search words>" --n 3 --prefix s03 [--video --start 00:00:10 --end 00:00:18]
+                                                    Internet Archive: old newsreels, films, scans (public domain / free only)
+  openverse "<search words>" --n 5 --prefix s03     Openverse: millions of CC / public-domain photos from many sites
   loc      "<search words>" --n 6 --prefix s03       Library of Congress photos (may refuse automatic search: then use the browser + `url`)
   pexels   "<search words>" --n 4 --video            Pexels stock b-roll (needs PEXELS_API_KEY, free)
   url      <direct image/video url> --name s04-ship --page <article url> --licence "..." --author "..."
@@ -27,6 +30,14 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 UA = "HistoryDocumentaryMaker/1.0 (educational video research)"
+# never AI pictures: anything whose title / tags / description says it was generated is skipped
+AI_WORDS = re.compile(r"(\bai[- ]generated\b|\bai art\b|midjourney|stable diffusion|dall[-· ]?e|\bsdxl\b|leonardo\.ai|firefly|generative ai|\bai image\b|text-to-image)", re.I)
+
+
+def ai_made(*texts):
+    return bool(AI_WORDS.search(" ".join(str(t) for t in texts if t)))
+
+
 FREE = re.compile(r"(public domain|^pd|cc0|cc[- ]by|cc[- ]by[- ]sa|attribution|no restrictions|gfdl)", re.I)
 
 
@@ -134,6 +145,8 @@ def commons(a):
             continue
         if ii.get("width", 0) < 800:
             continue
+        if ai_made(p.get("title"), md.get("ImageDescription", {}).get("value", ""), md.get("Categories", {}).get("value", "")):
+            continue
         url = pick_url(ii)
         author = re.sub("<[^>]+>", "", md.get("Artist", {}).get("value", "")).strip()[:120]
         name = f"{a.prefix}-{got+1:02d}-{safe(os.path.splitext(p['title'].replace('File:', ''))[0])[:40]}"
@@ -202,6 +215,80 @@ def loc(a):
         got += 1
         if got >= a.n:
             break
+
+
+# ---------------- Internet Archive (newsreels, old films, scanned photos) ----------------
+IA_FREE = re.compile(r"(publicdomain|public domain|creativecommons\.org/licenses/by(-sa)?/|no known copyright)", re.I)  # never -nc / -nd
+
+
+def archive(a):
+    mt = "movies" if a.video else "image"
+    url = "https://archive.org/advancedsearch.php?" + urllib.parse.urlencode(
+        {"q": f"({a.query}) AND mediatype:{mt}", "fl[]": ["identifier", "title", "licenseurl", "rights", "creator", "year"],
+         "rows": a.n * 6, "output": "json"}, doseq=True)
+    docs = json.loads(get(url)).get("response", {}).get("docs", [])
+    got = 0
+    for d in docs:
+        lic = " ".join(str(d.get(k, "")) for k in ("licenseurl", "rights"))
+        if not IA_FREE.search(lic) or ai_made(d.get("title")):
+            continue
+        ident = d["identifier"]
+        files = json.loads(get(f"https://archive.org/metadata/{ident}")).get("files", [])
+        if a.video:
+            vids = [f for f in files if f.get("name", "").lower().endswith(".mp4")]
+            vids.sort(key=lambda f: int(f.get("size", 0) or 0))
+            vids = [f for f in vids if int(f.get("size", 0) or 0) > 200_000]
+            if not vids:
+                continue
+            f = vids[len(vids) // 2] if len(vids) > 2 else vids[-1]  # a middle-size copy: sharp enough, not huge
+            src = f"https://archive.org/download/{ident}/{urllib.parse.quote(f['name'])}"
+            out = media_dir(a.project) / f"{a.prefix}-ia-{got+1:02d}-{safe(d.get('title', ident))[:30]}.mp4"
+            cut = (["-ss", a.start] if a.start else []) + (["-to", a.end] if a.end else ["-t", "12"])
+            r = subprocess.run(["ffmpeg", "-v", "error", "-y", *cut, "-i", src, "-an", "-c:v", "libx264", "-crf", "18", "-preset", "fast", str(out)])
+            if r.returncode or not out.exists():
+                continue
+            kind = "video"
+        else:
+            imgs = [f for f in files if f.get("name", "").lower().endswith((".jpg", ".jpeg", ".png")) and "thumb" not in f.get("name", "").lower()]
+            imgs.sort(key=lambda f: -int(f.get("size", 0) or 0))
+            if not imgs:
+                continue
+            src = f"https://archive.org/download/{ident}/{urllib.parse.quote(imgs[0]['name'])}"
+            out = save_bytes(a.project, f"{a.prefix}-ia-{got+1:02d}-{safe(d.get('title', ident))[:30]}", src, get(src, binary=True))
+            kind = "image"
+        log(a.project, {"file": f"media/{out.name}", "kind": kind, "page": f"https://archive.org/details/{ident}",
+                        "author": str(d.get("creator", ""))[:100], "licence": lic.strip()[:120], "note": f"{d.get('title', '')} {d.get('year', '')}"[:100]})
+        print(f"  saved media/{out.name}  [{lic.strip()[:40]}]")
+        got += 1
+        if got >= a.n:
+            break
+    if not got:
+        print("  nothing free found on archive.org - try English words, an old place name, or 'newsreel'.")
+
+
+# ---------------- Openverse (CC photos from Flickr, museums, many sites) ----------------
+def openverse(a):
+    url = "https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(
+        {"q": a.query, "page_size": min(50, a.n * 5), "license": "cc0,pdm,by,by-sa", "mature": "false"})
+    res = json.loads(get(url)).get("results", [])
+    got = 0
+    for r in res:
+        if (r.get("width") or 0) < 800 or ai_made(r.get("title"), " ".join(t.get("name", "") for t in r.get("tags") or [])):
+            continue
+        try:
+            out = save_bytes(a.project, f"{a.prefix}-ov-{got+1:02d}-{safe(r.get('title') or 'photo')[:30]}", r["url"], get(r["url"], binary=True))
+        except Exception as e:  # noqa
+            print("  skip", e)
+            continue
+        lic = f"CC {r.get('license', '').upper()} {r.get('license_version', '')}".replace("CC PDM", "Public Domain Mark").replace("CC CC0", "CC0")
+        log(a.project, {"file": f"media/{out.name}", "kind": "image", "page": r.get("foreign_landing_url", ""),
+                        "author": (r.get("creator") or "")[:100], "licence": lic.strip(), "note": (r.get("title") or "")[:100]})
+        print(f"  saved media/{out.name}  [{lic.strip()}]")
+        got += 1
+        if got >= a.n:
+            break
+    if not got:
+        print("  nothing found on Openverse - try other words.")
 
 
 # ---------------- Pexels (stock b-roll: money, crowds, cities, nature) ----------------
@@ -319,12 +406,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--project", default=".")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn in (("commons", commons), ("commons-cat", commons_cat), ("loc", loc), ("pexels", pexels)):
+    for name, fn in (("commons", commons), ("commons-cat", commons_cat), ("loc", loc), ("pexels", pexels),
+                     ("archive", archive), ("openverse", openverse)):
         s = sub.add_parser(name)
         s.add_argument("query")
         s.add_argument("--n", type=int, default=5)
         s.add_argument("--prefix", default="img")
         s.add_argument("--video", action="store_true")
+        s.add_argument("--start"); s.add_argument("--end")
         s.set_defaults(fn=fn)
     s = sub.add_parser("url")
     s.add_argument("url"); s.add_argument("--name", required=True); s.add_argument("--page", default="")

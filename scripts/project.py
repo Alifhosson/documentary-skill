@@ -12,6 +12,7 @@
 """
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -313,6 +314,76 @@ def inspect(a):
         print(f"   contact sheet: {sheet}")
 
 
+def review(a):
+    """Check the EXPORTED file before showing it: it plays to the end, right size and length, no black or frozen
+    stretch, no silent hole inside the voice, loudness, subtitles inside the video, and review frames to LOOK at:
+    first frame, last frame, a phone-size muted opening sheet, and every scene start."""
+    f = Path(a.path)
+    proj = Path(a.project) if a.project else None
+    probs = []
+    info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", str(f)],
+                                     capture_output=True, text=True).stdout or "{}")
+    if "format" not in info:
+        sys.exit(f"FAIL  {f} cannot be opened")
+    d = float(info["format"]["duration"])
+    v = next((x for x in info["streams"] if x["codec_type"] == "video"), None)
+    au = next((x for x in info["streams"] if x["codec_type"] == "audio"), None)
+    print(f"file   {f.name}: {d:.2f}s  {v['width']}x{v['height']}  {v['r_frame_rate']} fps  audio={'yes' if au else 'NO'}")
+    if not au:
+        probs.append("no sound track")
+    dec = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-f", "null", "-"], capture_output=True, text=True).stderr.strip()
+    if dec:
+        probs.append("decode errors: " + dec.splitlines()[0][:120])
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(f), "-vf", "blackdetect=d=0.4:pix_th=0.06,freezedetect=n=0.002:d=4",
+                        "-af", "ebur128=peak=true,silencedetect=noise=-45dB:d=1.6", "-f", "null", "-"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+    blacks = [float(x) for x in re.findall(r"black_start:([\d.]+)", r)]
+    freezes = [float(x) for x in re.findall(r"freeze_start: ([\d.]+)", r)]
+    sil = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", r)]
+    lufs = re.findall(r"I:\s+(-?[\d.]+) LUFS", r)
+    peak = re.findall(r"Peak:\s+(-?[\d.]+)", r)
+    if lufs:
+        L = float(lufs[-1]); print(f"sound  loudness {L:.1f} LUFS (aim -14), peak {peak[-1] if peak else '?'} dBFS")
+        if abs(L + 14) > 2:
+            probs.append(f"loudness {L:.1f} LUFS, not about -14")
+    if [b for b in blacks if 0.5 < b < d - 1.5]:
+        probs.append("black picture at " + ", ".join(f"{b:.1f}s" for b in blacks if 0.5 < b < d - 1.5))
+    if freezes:
+        probs.append("picture does not move for 4 s+ at " + ", ".join(f"{x:.1f}s" for x in freezes) + " (a still is not animation)")
+    inner = [x for x in sil if 1.0 < x < d - 3]
+    if inner:
+        probs.append("silence over 1.6 s at " + ", ".join(f"{x:.1f}s" for x in inner) + " (dead air: trim, or is a voice part missing?)")
+    if proj and (proj / "public" / "storyboard.json").exists():
+        sb = load(proj)
+        want = sum(x.get("duration", 4) for x in sb["scenes"] if not a.scenes or x["id"] in a.scenes.split(","))
+        if abs(want - d) > 0.5 and not a.scenes:
+            probs.append(f"length {d:.1f}s but the storyboard is {want:.1f}s")
+        srt = proj / "out" / "captions-bn.srt"
+        if srt.exists():
+            ends = [srt_sec(x) for x in re.findall(r"--> (\d\d:\d\d:\d\d,\d\d\d)", srt.read_text(encoding="utf-8"))]
+            if ends and max(ends) > d + 0.1:
+                probs.append(f"a subtitle ends at {max(ends):.1f}s, after the video ends ({d:.1f}s)")
+    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    for name, t in (("first", 0.05), ("last", max(0, d - 0.15))):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", str(f), "-frames:v", "1", str(out / f"{name}.jpg")])
+    # the opening as a viewer scrolling on a phone sees it: small and muted, every 0.5 s of the first 6 s
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-t", "6", "-i", str(f), "-vf", "fps=2,scale=200:-2,tile=6x2", "-frames:v", "1", str(out / "opening-phone.jpg")])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(f), "-vf", f"fps={24/d:.5f},scale=300:-2,tile=6x4", "-frames:v", "1", str(out / "whole.jpg")])
+    print(f"look   {out}/first.jpg, last.jpg, opening-phone.jpg (is the question clear muted, on a phone?), whole.jpg")
+    if probs:
+        print("FIX:")
+        for p_ in probs:
+            print("  ! " + p_)
+    else:
+        print("OK: automatic checks passed. Still LOOK at the frames, LISTEN to the voice alone, and check every number,"
+              " name and date on screen against facts.md.")
+
+
+def srt_sec(t):
+    h, m, rest = t.split(":"); sec, ms = rest.split(",")
+    return int(h) * 3600 + int(m) * 60 + int(sec) + int(ms) / 1000
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -324,6 +395,8 @@ def main():
         s.add_argument("--scenes", help="render only these scene ids, e.g. s00,s04,s07 (a Short)")
         s.add_argument("--name", help="file name part for --scenes, e.g. short1"); s.set_defaults(fn=fn)
     s = sub.add_parser("inspect"); s.add_argument("path"); s.add_argument("--out", default="inspect"); s.set_defaults(fn=inspect)
+    s = sub.add_parser("review"); s.add_argument("path"); s.add_argument("--project"); s.add_argument("--scenes")
+    s.add_argument("--out", default="review"); s.set_defaults(fn=review)
     sys.stdout.reconfigure(encoding="utf-8")
     a = ap.parse_args()
     a.fn(a)
