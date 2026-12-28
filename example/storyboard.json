@@ -1,0 +1,175 @@
+{
+  "meta": {
+    "titleEn": "The Unsinkable Ship",
+    "titleBn": "যে জাহাজ কখনো ডুববে না",
+    "channel": "",
+    "fps": 30,
+    "accent": "#E0262B",
+    "accent2": "#F2B33D",
+    "grade": "vivid",
+    "subtitles": true,
+    "thumbnail": {
+      "bg": "media/s05-01-St-wer-Titanic.jpg",
+      "hero": "media/s04-01-Edward-J.-Smith-cut.png",
+      "heroSide": "right",
+      "side": [
+        "media/s01-02-RMS-Titanic-in-Southampton-April-9th-of.jpg",
+        "media/s07-02-Titanic-life-boats-recovered.jpg"
+      ],
+      "top": "THE",
+      "big": "UNSINKABLE?",
+      "tag": "1912",
+      "bn": "যে জাহাজ ডুববে না"
+    }
+  },
+  "music": {
+    "src": "music/bed.mp3",
+    "volume": 0.16,
+    "duck": 0.09,
+    "fadeIn": 0.1,
+    "fadeOut": 0.1
+  },
+  "scenes": [
+    {
+      "id": "s00",
+      "type": "title",
+      "title": "THE UNSINKABLE SHIP",
+      "titleBn": "যে জাহাজ কখনো ডুববে না",
+      "subtitle": "APRIL 1912 · NORTH ATLANTIC",
+      "media": [
+        {
+          "src": "media/s05-01-St-wer-Titanic.jpg"
+        }
+      ],
+      "narration": "১৯১২ সালের এপ্রিল মাস। পৃথিবীর সবচেয়ে বড় জাহাজটি তার প্রথম যাত্রায় বের হলো। সবাই বলেছিল, এই জাহাজ কখনো ডুববে না।",
+      "voice": "vo/s00.mp3",
+      "duration": 11.47
+    },
+    {
+      "id": "s01",
+      "type": "timeline",
+      "year": "1911",
+      "labels": [
+        "HARLAND & WOLFF",
+        "BELFAST SHIPYARD"
+      ],
+      "titleBn": "বেলফাস্টের জাহাজঘাটা",
+      "media": [
+        {
+          "src": "media/s02-01-RMS-Titanic-ready-for-launch-1911.jpg",
+          "caption": "Belfast, 1911 — Wikimedia Commons (PD)"
+        },
+        {
+          "src": "media/s02-02-Knocking-off-at-Harland-Wolff-Belfast.jpg"
+        }
+      ],
+      "narration": "আয়ারল্যান্ডের বেলফাস্ট শহরে হাজার হাজার শ্রমিক টানা তিন বছর ধরে এই জাহাজ তৈরি করেন। লম্বায় এটি ছিল প্রায় দুইশো উনসত্তর মিটার।",
+      "voice": "vo/s01.mp3",
+      "duration": 10.11
+    },
+    {
+      "id": "s02",
+      "type": "collage",
+      "title": "LUXURY AT SEA",
+      "titleBn": "সমুদ্রের বুকে রাজপ্রাসাদ",
+      "date": "APRIL 10TH, 1912",
+      "media": [
+        {
+          "src": "media/s03-01-Olympic-First-Class-Staircase.jpg",
+          "caption": "First-class staircase (sister ship Olympic) — Wikimedia Commons"
+        },
+        {
+          "src": "media/s01-02-RMS-Titanic-in-Southampton-April-9th-of.jpg"
+        },
+        {
+          "src": "media/s01-01-RMS-Titanic-3.jpg"
+        }
+      ],
+      "narration": "ভিতরে ছিল বিশাল সিঁড়ি, সুইমিং পুল আর দামি রেস্তোরাঁ। সাউদাম্পটন বন্দর থেকে দুই হাজারেরও বেশি মানুষ নিয়ে জাহাজটি যাত্রা শুরু করে।",
+      "voice": "vo/s02.mp3",
+      "duration": 10.54
+    },
+    {
+      "id": "s03",
+      "type": "dossier",
+      "name": "Edward John Smith",
+      "role": "CAPTAIN · 62 YEARS OLD",
+      "titleBn": "ক্যাপ্টেন এডওয়ার্ড স্মিথ",
+      "date": "1912",
+      "media": [
+        {
+          "src": "media/s04-01-Edward-J.-Smith.jpg"
+        }
+      ],
+      "narration": "জাহাজের দায়িত্বে ছিলেন অভিজ্ঞ ক্যাপ্টেন এডওয়ার্ড জন স্মিথ। এটাই ছিল তার অবসরের আগের শেষ যাত্রা।",
+      "voice": "vo/s03.mp3",
+      "duration": 8.47
+    },
+    {
+      "id": "s04",
+      "type": "fullscreen",
+      "title": "14 APRIL · 11:40 PM",
+      "titleBn": "রাত এগারোটা চল্লিশ",
+      "media": [
+        {
+          "src": "media/s05-01-St-wer-Titanic.jpg",
+          "caption": "Willy Stöwer, 1912 — Wikimedia Commons (PD)",
+          "focus": [
+            0.55,
+            0.45
+          ]
+        }
+      ],
+      "narration": "চৌদ্দই এপ্রিল রাতে, অন্ধকার সমুদ্রে হঠাৎ সামনে দেখা গেল এক বিশাল বরফের পাহাড়। ধাক্কা লাগলো, আর মাত্র তিন ঘণ্টার মধ্যে জাহাজটি ডুবে গেল।",
+      "voice": "vo/s04.mp3",
+      "duration": 11.02
+    },
+    {
+      "id": "s05",
+      "type": "stat",
+      "value": 1500,
+      "suffix": "+",
+      "statLabel": "LIVES LOST",
+      "titleBn": "প্রাণ হারান দেড় হাজারেরও বেশি মানুষ",
+      "media": [
+        {
+          "src": "media/s07-02-Titanic-life-boats-recovered.jpg",
+          "caption": "Recovered lifeboats, 1912 — Wikimedia Commons (PD)"
+        }
+      ],
+      "narration": "লাইফবোট ছিল সবার জন্য যথেষ্ট নয়। দেড় হাজারেরও বেশি মানুষ বরফ ঠান্ডা পানিতে প্রাণ হারান।",
+      "voice": "vo/s05.mp3",
+      "duration": 8.09
+    },
+    {
+      "id": "s06",
+      "type": "newspaper",
+      "paperName": "The Evening Chronicle",
+      "date": "APRIL 16, 1912",
+      "headline": "Titanic Sinks — Over 1,500 Lost",
+      "title": "WORLD IN SHOCK",
+      "titleBn": "স্তব্ধ পুরো পৃথিবী",
+      "media": [
+        {
+          "src": "media/s06-01-Titanic-newspaper-boy.jpg"
+        }
+      ],
+      "narration": "পরের দিন পৃথিবীর সব পত্রিকায় একটাই খবর। যে জাহাজকে বলা হয়েছিল অডুবন্ত, সেটাই ইতিহাসের সবচেয়ে বড় দুর্ঘটনাগুলোর একটি হয়ে রইলো।",
+      "voice": "vo/s06.mp3",
+      "duration": 10.59
+    },
+    {
+      "id": "s07",
+      "type": "end",
+      "title": "THANK YOU FOR WATCHING",
+      "titleBn": "দেখার জন্য ধন্যবাদ",
+      "subtitle": "SUBSCRIBE FOR MORE HISTORY",
+      "media": [
+        {
+          "src": "media/s01-01-RMS-Titanic-3.jpg"
+        }
+      ],
+      "duration": 4
+    }
+  ]
+}

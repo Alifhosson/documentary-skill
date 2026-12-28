@@ -1,0 +1,155 @@
+BACKGROUND MUSIC DIRECTION
+Mystery_Documentary_Background_Music.mp3
+
+Mystery / Investigative / Explainer Documentary
+
+1. MAIN OBJECTIVE
+
+Use one consistent cinematic background music track throughout the entire documentary video.
+
+The music should create:
+
+- Mystery
+- Suspense
+- Investigation atmosphere
+- Curiosity
+- Serious documentary feeling
+- Cinematic storytelling experience
+
+The background music must support the narration, not compete with it.
+
+2. MUSIC SELECTION
+
+Preferred music style:
+
+- Dark Cinematic Ambient
+- Investigative Documentary
+- Mystery Background
+- Atmospheric Suspense
+- Minimal Tension
+- Instrumental Only
+
+Avoid:
+
+- Songs with lyrics
+- Loud drums
+- Aggressive beats
+- Distracting melodies
+- Sudden loud sound effects
+
+Use the same primary music track throughout the video whenever possible.
+
+3. MUSIC VOLUME SETTINGS
+
+Set background music volume according to narration:
+
+- Normal narration: 8%–12%
+- Important explanations: 6%–9%
+- Suspenseful moments: 12%–18%
+- Emotional or serious moments: 8%–12%
+- No narration: 15%–22%
+- Opening hook: 12%–18%
+- Ending: 10%–15%
+
+IMPORTANT:
+These percentages are starting guidelines, not fixed audio measurements. Always listen to the final mix and make sure every spoken word is clear.
+
+4. VIDEO LENGTH MANAGEMENT
+
+For short videos:
+
+- 1–3 minutes: Use one music track.
+- 3–5 minutes: Loop the music if necessary.
+- 5–10 minutes: Use seamless looping.
+- 10–20 minutes: Use one long track or repeat the same track smoothly.
+- 20–40 minutes: Use seamless loops and subtle volume variations.
+- 40+ minutes: Maintain consistent music with carefully placed loops.
+
+Always match the music duration to the final video duration.
+
+Never leave silent gaps between music loops.
+
+5. LOOPING INSTRUCTIONS
+
+If the music is shorter than the video:
+
+1. Repeat the same music track.
+2. Use a smooth crossfade between repetitions.
+3. Crossfade duration: 2–4 seconds.
+4. Avoid noticeable cuts or sudden transitions.
+5. Match the rhythm and atmosphere when joining two sections.
+6. Do not create repetitive or distracting sound patterns.
+
+6. FADE IN AND FADE OUT
+
+Opening:
+
+- Start music with a smooth 2–3 second fade-in.
+- Let the music establish the atmosphere.
+
+Ending:
+
+- Gradually reduce the music volume.
+- Use a 4–6 second fade-out.
+- Finish naturally with the final scene.
+
+7. VOICEOVER PRIORITY
+
+Narration is always the most important audio element.
+
+Rules:
+
+- Keep narration clear and intelligible.
+- Lower background music whenever narration becomes important.
+- Never allow music to overpower the speaker.
+- Avoid sudden changes in music volume.
+- Use audio ducking if available.
+
+8. STORYTELLING AND MUSIC TIMING
+
+Opening Hook:
+Use slightly stronger suspense to capture attention.
+
+Introduction:
+Keep the music subtle and mysterious.
+
+Investigation:
+Maintain a steady atmospheric background.
+
+Important Discovery:
+Gradually increase intensity if appropriate.
+
+Shocking Revelation:
+Use a subtle increase in tension, not an excessively loud sound.
+
+Conclusion:
+Reduce intensity and create a thoughtful atmosphere.
+
+9. AUDIO QUALITY
+
+- Use clean, high-quality audio.
+- Avoid clipping and distortion.
+- Maintain consistent loudness.
+- Avoid abrupt music transitions.
+- Ensure voice and music are balanced.
+- Export the final audio in high quality.
+
+10. COPYRIGHT AND LICENSING
+
+Only use music that is legally permitted for the intended platform and monetization.
+
+Check the original music license before use.
+
+Save the music source URL and license information.
+
+Do not assume that royalty-free automatically means copyright-free or Content ID-free.
+
+FINAL INSTRUCTION
+
+Create a professional documentary audio mix using one consistent cinematic background music track.
+
+Adapt the music duration, looping, volume, fades and intensity to the actual video length and storytelling.
+
+The final result should sound like a professionally produced Mystery / Investigative Documentary.
+
+Narration must always remain clear, natural and dominant.

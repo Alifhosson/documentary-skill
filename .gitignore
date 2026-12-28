@@ -1,0 +1,4 @@
+node_modules/
+out/
+boards/
+__pycache__/

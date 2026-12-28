@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "titleEn": "Untitled",
+    "titleBn": "",
+    "channel": "",
+    "fps": 30,
+    "accent": "#E0262B",
+    "accent2": "#F2B33D",
+    "grade": "vivid",
+    "subtitles": true,
+    "thumbnail": {
+      "big": "TITLE"
+    }
+  },
+  "music": {
+    "src": "music/bed.mp3",
+    "volume": 0.16,
+    "duck": 0.09,
+    "fadeIn": 0.1,
+    "fadeOut": 0.1
+  },
+  "scenes": []
+}
